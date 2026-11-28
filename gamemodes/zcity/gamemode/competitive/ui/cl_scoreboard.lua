@@ -78,21 +78,25 @@ function ZCComp.HideScoreboard()
 	if IsValid(panel) then panel:Remove() end
 end
 
-local oldShow = GAMEMODE.ScoreboardShow
-local oldHide = GAMEMODE.ScoreboardHide
+hook.Add("Initialize", "ZCComp_ScoreboardHooks", function()
+	if not GAMEMODE or GAMEMODE.ZCCompScoreboard then return end
+	GAMEMODE.ZCCompScoreboard = true
+	local oldShow = GAMEMODE.ScoreboardShow
+	local oldHide = GAMEMODE.ScoreboardHide
 
-function GAMEMODE:ScoreboardShow()
-	if ZCComp.On() and ZCComp.Get("scoreboard") then
-		ZCComp.ShowScoreboard()
-		return
+	function GAMEMODE:ScoreboardShow()
+		if ZCComp.On() and ZCComp.Get("scoreboard") then
+			ZCComp.ShowScoreboard()
+			return
+		end
+		if oldShow then oldShow(self) end
 	end
-	if oldShow then oldShow(self) end
-end
 
-function GAMEMODE:ScoreboardHide()
-	if ZCComp.On() and ZCComp.Get("scoreboard") then
-		ZCComp.HideScoreboard()
-		return
+	function GAMEMODE:ScoreboardHide()
+		if ZCComp.On() and ZCComp.Get("scoreboard") then
+			ZCComp.HideScoreboard()
+			return
+		end
+		if oldHide then oldHide(self) end
 	end
-	if oldHide then oldHide(self) end
-end
+end)

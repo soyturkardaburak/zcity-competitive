@@ -53,7 +53,7 @@ Open UDP `27015` only when you want players outside the machine to connect. This
 
 Create a Steam Workshop collection that contains:
 
-- `3657897364` — Z-City content
+- `3657294321` — Z-City Content
 - `3257937532` — distac content
 
 Start the public server with `+host_workshop_collection <collection id>`. Leave `3657285193` out of the collection. Glide (`3389728250`, `3389795738`) and wOS dynabase (`2916561591`) are optional and are not required for the competitive round.

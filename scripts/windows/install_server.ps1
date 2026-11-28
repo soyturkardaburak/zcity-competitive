@@ -115,7 +115,7 @@ function Install-WorkshopGma {
     Write-Host "Mounted $FileName.gma for the server."
 }
 
-Install-WorkshopGma -Id "3657897364" -FileName "zcity_content"
+Install-WorkshopGma -Id "3657294321" -FileName "zcity_content"
 Install-WorkshopGma -Id "3257937532" -FileName "zcity_distac"
 
 $cfgDest = Join-Path $ServerDir "garrysmod\cfg"

@@ -80,7 +80,7 @@ download_workshop() {
         echo "Workshop item $id did not produce a .gma. Clients can still download it when sv_lan is 0."
     fi
 }
-download_workshop 3657897364 zcity_content
+download_workshop 3657294321 zcity_content
 download_workshop 3257937532 zcity_distac
 
 mkdir -p "$SERVER_DIR/garrysmod/cfg"

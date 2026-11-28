@@ -4,7 +4,7 @@ Modified Garry's Mod gamemode based on [Z-City](https://github.com/uzelezz123/Z-
 
 The original project at the time of this modification was release 1.4.2, commit `a160845`. This copy is **ZCity Competitive 1.0.0**, modified on 2026-11-28. It is licensed under the GNU AGPL-3.0. The licence text is in `LICENSE`. A short modification notice is in `NOTICE`.
 
-Do not subscribe to Steam Workshop item `3657285193` in the client while joining this server. That item is the original gamemode and replaces these Lua files. Subscribe to the content packs `3657897364` and `3257937532` instead. `3257937532` is the distac pack. `3657897364` is the main Z-City content pack; without it the weapons and equipment have no models.
+Do not subscribe to Steam Workshop item `3657285193` in the client while joining this server. That item is the original gamemode and replaces these Lua files. The models and materials are in [Z-City Content](https://steamcommunity.com/sharedfiles/filedetails/?id=3657294321) and [Zcity appearance content](https://steamcommunity.com/sharedfiles/filedetails/?id=3257937532). The dedicated server has to have those files mounted as well. A client subscription alone does not give the server the models.
 
 ## Features
 
@@ -25,7 +25,7 @@ Do not subscribe to Steam Workshop item `3657285193` in the client while joining
 - Garry's Mod dedicated server, SteamCMD app `4020`.
 - This repository's `gamemodes/zcity` and `lua` addon. The 8bit module shipped by upstream in `lua/bin` is part of that addon.
 - Workshop content, mounted by the server when `hg_loadcontent` is 1:
-  - `3657897364` — Z-City content
+  - `3657294321` — Z-City Content
   - `3257937532` — distac content
 - Optional workshop items that are not required for competitive rounds: `3389728250` and `3389795738` (Glide), `2916561591` (wOS dynabase).
 - Counter-Strike maps and assets are not included. Mount a game you own through Garry's Mod's normal mount configuration. Do not redistribute those assets.
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install_server.ps1
 powershell -ExecutionPolicy Bypass -File scripts\windows\start_server.ps1
 ```
 
-3. The server listens on UDP `27015` with `sv_lan 1`. Connect with `connect 127.0.0.1:27015`. The script does not open a firewall port. Subscribe to workshop content `3657897364` and `3257937532` in the Steam client. A LAN server does not push those downloads.
+3. The server listens on UDP `27015` with `sv_lan 1`. Connect with `connect 127.0.0.1:27015`. The script does not open a firewall port. The server install mounts workshop content `3657294321` and `3257937532` from the local Steam workshop folder when those subscriptions exist.
 4. In Garry's Mod, enable the developer console and run:
 
 ```text

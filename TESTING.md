@@ -28,7 +28,7 @@ That command repeats the money checks with the live ConVars, confirms `cstrike` 
 Run these on a local dedicated server with two clients where a test needs two people. One listen-server client is not enough for voice, reconnect, or enemy-damage checks.
 
 - The server starts with `+gamemode zcity` and the console prints the competitive load line.
-- Workshop content `3657897364` and `3257937532` mounts, and workshop `3657285193` is absent.
+- Workshop content `3657294321` and `3257937532` mounts, and workshop `3657285193` is absent.
 - The mode is CT versus T on `gm_construct` and on one Z-City or Counter-Strike map. No other mode appears in the mode list.
 - Two players are placed on opposite teams. A third player fills the smaller team.
 - An admin can move a player between T, CT, and spectator.
