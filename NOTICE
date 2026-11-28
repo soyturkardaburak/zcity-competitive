@@ -1,0 +1,12 @@
+ZCity Competitive CT vs T is a modified version of Z-City.
+
+Original project: https://github.com/uzelezz123/Z-City
+Upstream commit at the time of this modification: a160845
+Modification date: 2026-11-28
+Licence: GNU Affero General Public License version 3. The full text is in LICENSE.
+
+This server or repository must offer the corresponding source of the modified
+work to users who interact with it over a network. Set zccomp_source_url to
+the public URL of this modified source. Players can also type !source.
+
+Do not push these changes to the original upstream repository.

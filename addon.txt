@@ -1,0 +1,6 @@
+"AddonInfo"
+{
+	"name" "ZCity Competitive CT vs T"
+	"author_name" "uzelezz123 and contributors; modified 2026-11-28"
+	"info" "Modified Z-City work. GNU AGPL-3.0. Do not mount workshop 3657285193 on a server using this copy."
+}

@@ -1,58 +1,116 @@
-<div align="center">
+# ZCity Competitive CT vs T
 
-# Z-City
+Modified Garry's Mod gamemode based on [Z-City](https://github.com/uzelezz123/Z-City) by uzelezz123 and contributors. This build keeps Z-City's weapon, injury, and movement systems and runs the server as a dedicated Counter-Terrorists versus Terrorists match.
 
-[![GitHub License](https://img.shields.io/github/license/uzelezz123/Z-City)](LICENSE)
-[![Steam Subscriptions](https://img.shields.io/steam/subscriptions/3657285193)](https://steamcommunity.com/sharedfiles/filedetails/?id=3657285193)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/uzelezz123/Z-City)]()
-[![GitHub Repo stars](https://img.shields.io/github/stars/uzelezz123/Z-City?style=flat)](https://github.com/uzelezz123/Z-City)
-![Discord](https://img.shields.io/discord/1271789595125743727)
+The original project at the time of this modification was release 1.4.2, commit `a160845`. This copy is **ZCity Competitive 1.0.0**, modified on 2026-11-28. It is licensed under the GNU AGPL-3.0. The licence text is in `LICENSE`. A short modification notice is in `NOTICE`.
 
-*Z-City is a GMod addon which modifies character damage and controls. It also features its own custom weapon base and a dedicated gamemode.*
+Do not mount Steam Workshop item `3657285193` on a server that runs this copy. That item is the original gamemode and can overwrite these files.
 
-</div>
+## Features
 
----
+- The `cstrike` sub-gamemode is forced on. Other Z-City modes stay in the repository but cannot launch or rotate in while `zccomp_exclusive` is 1.
+- Teams are Terrorists (0), Counter-Terrorists (1), and spectator. Late joins during a live round wait for the next round. Reconnecting to the same match within 15 minutes restores team and money.
+- Friendly fire is off by default and is blocked before Z-City injury, bleeding, and stun effects. Self-inflicted and world damage still apply.
+- Movement speeds, stamina, air control, and camera bob are configurable and applied through Z-City's existing predicted movement code. Serious injury penalties remain.
+- Round flow: waiting, warm-up, freeze and buy, live round, round end, halftime or overtime, then a map vote.
+- Bomb and hostage rounds are used only when the map already has the Z-City point groups those modes require. Other maps use elimination.
+- Server-side buy menu on B, with prices and permissions checked on the server.
+- Competitive money: starting $1,000, cap $16,000, kill $300, win $3,250, first loss $1,400 growing by $500 up to $3,400.
+- HUD, scoreboard, line-of-sight teammate markers, and teammate-only spectating during live rounds.
+- Server-side checks for speed, noclip, teleports, fire rate, and suspicious purchases. Large aim snaps are logged only.
+- Admin commands for rounds, teams, kicks, bans, mutes, logs, and map points. Player reports use `!report`.
 
-## 🔗 Resources & Links
+## Requirements
 
-- **[🎮 Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3657285193)** - Stable version
-- **[⚙️ 8bit module](https://github.com/uzelezz123/8bit_zcity)** - Compiled version is located in `lua/bin` directory of **this** repository
+- Garry's Mod dedicated server, SteamCMD app `4020`.
+- This repository's `gamemodes/zcity` and `lua` addon. The 8bit module shipped by upstream in `lua/bin` is part of that addon.
+- Workshop content, mounted by the server when `hg_loadcontent` is 1:
+  - `3657897364` — Z-City content
+  - `3257937532` — distac content
+- Optional workshop items that are not required for competitive rounds: `3389728250` and `3389795738` (Glide), `2916561591` (wOS dynabase).
+- Counter-Strike maps and assets are not included. Mount a game you own through Garry's Mod's normal mount configuration. Do not redistribute those assets.
 
-### 🧩 Optional RPC Modules (for clients):
-- **[⚙️ Steam Rich Presence](https://github.com/YuRaNnNzZZ/gmcl_steamrichpresencer/releases/tag/2023.07.20)**
-- **[⚙️ Discord Rich Presence](https://github.com/fluffy-servers/gmod-discord-rpc/releases/tag/1.2.1)**
+## Local Windows server
 
----
+1. Install [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) through the script, or point it at an existing copy. The script looks up the Steam client path from `HKCU:\Software\Valve\Steam` and the usual Program Files locations. The dedicated server itself does not need that client path.
+2. From this repository, run:
 
-## 📦 Versioning
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\install_server.ps1
+powershell -ExecutionPolicy Bypass -File scripts\windows\start_server.ps1
+```
 
-**Current version:** `1.4.2`
+3. The server listens on UDP `27015` with `sv_lan 1`. The script does not open a firewall port.
+4. In Garry's Mod, enable the developer console and run:
 
-Our versioning system follows the **`A.B.cc`** format:
-* **`A`** - Global updates
-* **`B`** - New mechanics and gameplay changes
-* **`cc`** - Fixes and other minor improvements
+```text
+connect localhost:27015
+```
 
----
+The LAN server browser can also show the server. The development config sets `zccomp_min_players 1` so one player can walk the flow. A public server should use 2.
 
-## 💖 Support Us
+## Linux server
 
-If you want to support the development, you can use the links below:
+```bash
+bash scripts/linux/install_server.sh
+bash scripts/linux/start_server.sh
+```
 
-**Donations:**
-- [💳 YooMoney](https://yoomoney.ru/fundraise/17GFEQH326Q.250101) 
-- [🚀 Boosty](https://boosty.to/sadsalat/donate)
+`start_server.sh` stays on LAN unless you start it with `PUBLIC=1` and a production config you created yourself. See `DEPLOYMENT.md`.
 
-**Crypto:**
-| Currency | Address |
-| :--- | :--- |
-| **USDT (TRC20)** | `TYgpaZgHQr6qEgemhHzVvV7AQESiyhHpZD` |
-| **BTC** | `bc1qa8pk9ag6xa5yav2mvlxkra8xk25lg3htgfqh5w` |
-| **ETH (ERC20)** | `0x72AdCCcCEB4E323C64bCF0955A779DD9298E9483` |
+## Configuration
 
----
+Every competitive value is a `zccomp_` ConVar. Defaults, ranges, and admin commands are in `CONFIGURATION.md`. Change them with `zccomp_set <key> <value>` or by editing the server config. Ordinary clients cannot change server settings.
 
-## 📜 License
+Before a public server accepts players, set `zccomp_source_url` to the public URL of this modified source. Players can type `!source`.
 
-This project is open-source and shared under the **GNU AGPL-3** license. Head over to the [License](LICENSE) file for more information.
+## Play and administration
+
+| Action | Input |
+| --- | --- |
+| Buy menu | B, during warm-up or the buy period |
+| Scoreboard | Tab |
+| Spectate next teammate | Mouse1 while dead |
+| Spectate previous teammate | Mouse2 while dead |
+| Report | `!report rdm\|cheat\|abuse\|bug\|other <text>` |
+| Source offer | `!source` |
+| Admin menu | `zccomp_menu` in the client console |
+| Map point tool | `zccomp_maptool` in the client console |
+
+Admin chat commands, for admin, superadmin, owner, or the listen-server host: `!restart`, `!match`, `!map`, `!team`, `!kick`, `!ban`, `!unban`, `!mute`, `!gag`, `!ff`, `!balance`, `!logs`. The same actions exist as `zccomp_*` console commands. Details are in `CONFIGURATION.md`.
+
+## Maps
+
+Team spawns, buy zones, and bomb or hostage sites come from Z-City map points. `MAP_SETUP.md` explains how to place them and how a map chooses its objective.
+
+## Anti-cheat
+
+The server rejects some impossible movement, weapon, and economy actions and writes a log. It does not stop ESP, wallhacks, or aimbots, and aim statistics never cause an automatic ban. Read `ANTICHEAT.md` before enabling kicks.
+
+## Tests
+
+`python tests/economy_check.py` checks the loss-bonus formula and that the competitive Lua files are present and structurally balanced. Inside the server, an admin can run `zccomp_selftest`. Neither of those is a multiplayer playtest. The manual list is in `TESTING.md`.
+
+No 16–24 player load test was run in this development environment. `zccomp_perf` prints a live entity snapshot only.
+
+## Updating Z-City
+
+The `upstream` remote should remain `https://github.com/uzelezz123/Z-City`. Do not push to it. The procedure for bringing in later upstream commits is in `UPSTREAM_SYNC.md`.
+
+## Known limits
+
+- Other mode files are still in the tree. They are disabled at runtime while exclusive mode is on. Turning `zccomp_exclusive` off does not rebuild the original buy and round-list network receivers until the map changes.
+- A map with a Counter-Strike bomb brush but no Z-City bomb points plays elimination. Place `BOMB_ZONE_A` and `BOMB_ZONE_B` before expecting a bomb round.
+- Friendly fire, movement, buy validation, and round flow were implemented against the Z-City source. They were not executed inside Garry's Mod here.
+- Rebuying a loadout that exceeds the grenade or medical cap stops at the first rejected item. Earlier items in that request stay purchased.
+
+## More documentation
+
+- `ARCHITECTURE.md`
+- `CONFIGURATION.md`
+- `DEPLOYMENT.md`
+- `ANTICHEAT.md`
+- `MAP_SETUP.md`
+- `TESTING.md`
+- `CHANGELOG.md`
+- `UPSTREAM_SYNC.md`
