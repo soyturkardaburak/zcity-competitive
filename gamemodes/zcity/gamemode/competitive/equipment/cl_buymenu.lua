@@ -114,55 +114,108 @@ function ZCComp.OpenBuyMenu()
 	items:SetPos(scale(228), scale(80))
 	items:SetSize(wide - scale(500), tall - scale(140))
 
+	local grid = vgui.Create("DIconLayout", items)
+	grid:Dock(TOP)
+	grid:SetSpaceX(scale(8))
+	grid:SetSpaceY(scale(8))
+
 	local detail = vgui.Create("DPanel", frame)
 	detail:SetPos(wide - scale(260), scale(80))
 	detail:SetSize(scale(244), tall - scale(140))
 	detail.Paint = function(self, w, h)
 		draw.RoundedBox(4, 0, 0, w, h, ZCComp.UI.panel)
-		if not selected then
-			draw.SimpleText("Select an item", "ZCComp.Body", 12, 16, ZCComp.UI.muted)
-			return
-		end
-		draw.SimpleText(selected.name, "ZCComp.Body", 12, 96, ZCComp.UI.text)
-		draw.SimpleText(ZCComp.FormatMoney(selected.price), "ZCComp.Title", 12, 122, ZCComp.UI.good)
-		local lines = {
-			selected.category,
-			selected.spareMags and selected.spareMags > 0 and (selected.spareMags .. " spare magazines") or nil,
-			selected.ammo ~= "" and ("Ammo: " .. selected.ammo) or nil,
-			selected.damage > 0 and ("Damage: " .. math.floor(selected.damage)) or nil,
-			selected.rpm > 0 and ("RPM: " .. math.floor(selected.rpm)) or nil,
-			selected.weight > 0 and ("Weight: " .. string.format("%.1f", selected.weight)) or nil,
-			selected.team == 0 and "Terrorists" or selected.team == 1 and "Counter-Terrorists" or "Both teams",
-		}
-		local y = 250
-		for _, line in ipairs(lines) do
-			if line then
-				draw.SimpleText(line, "ZCComp.Small", 12, y, ZCComp.UI.muted)
-				y = y + scale(18)
-			end
-		end
 	end
 
-	local desc = vgui.Create("DLabel", detail)
-	desc:SetPos(scale(12), scale(150))
-	desc:SetSize(scale(220), scale(90))
+	local buttons = vgui.Create("DPanel", detail)
+	buttons:Dock(BOTTOM)
+	buttons:SetTall(scale(72))
+	buttons:DockMargin(scale(8), 0, scale(8), scale(8))
+	buttons.Paint = function() end
+
+	local buy = vgui.Create("DButton", buttons)
+	buy:Dock(TOP)
+	buy:SetTall(scale(32))
+	buy:SetText("Purchase")
+	buy.DoClick = function()
+		if selected then SendBuy(selected.class) end
+	end
+
+	local fav = vgui.Create("DButton", buttons)
+	fav:Dock(TOP)
+	fav:DockMargin(0, scale(6), 0, 0)
+	fav:SetTall(scale(28))
+	fav:SetText("Favourite")
+	fav.DoClick = function()
+		if not selected then return end
+		ZCComp.Favourites[selected.class] = not ZCComp.Favourites[selected.class] or nil
+		if ZCComp.Favourites[selected.class] == false then ZCComp.Favourites[selected.class] = nil end
+		SaveFavourites()
+		frame:RebuildItems()
+	end
+
+	local info = vgui.Create("DScrollPanel", detail)
+	info:Dock(FILL)
+	info:DockMargin(scale(8), scale(8), scale(8), scale(8))
+
+	local header = vgui.Create("DPanel", info)
+	header:Dock(TOP)
+	header:SetTall(scale(28))
+	header.Paint = function(self, w, h)
+		if not selected then
+			draw.SimpleText("Select an item", "ZCComp.Body", 0, 0, ZCComp.UI.muted)
+			return
+		end
+		draw.SimpleText(selected.name, "ZCComp.Body", 0, 0, ZCComp.UI.text)
+	end
+
+	local price = vgui.Create("DPanel", info)
+	price:Dock(TOP)
+	price:SetTall(scale(28))
+	price.Paint = function(self, w, h)
+		if not selected then return end
+		draw.SimpleText(ZCComp.FormatMoney(selected.price), "ZCComp.Title", 0, 0, ZCComp.UI.good)
+	end
+
+	local desc = vgui.Create("DLabel", info)
+	desc:Dock(TOP)
+	desc:DockMargin(0, scale(8), 0, 0)
 	desc:SetFont("ZCComp.Small")
 	desc:SetTextColor(ZCComp.UI.text)
 	desc:SetWrap(true)
+	desc:SetAutoStretchVertical(true)
+	desc:SetWide(scale(220))
 	desc:SetText("")
 
-	local icon
+	local stats = vgui.Create("DLabel", info)
+	stats:Dock(TOP)
+	stats:DockMargin(0, scale(12), 0, 0)
+	stats:SetFont("ZCComp.Small")
+	stats:SetTextColor(ZCComp.UI.muted)
+	stats:SetWrap(true)
+	stats:SetAutoStretchVertical(true)
+	stats:SetWide(scale(220))
+	stats:SetText("")
+
 	local function ShowDetail(item)
 		selected = item
-		if IsValid(desc) then desc:SetText(item and item.description or "") end
-		if IsValid(icon) then icon:Remove() end
-		if item and item.model ~= "" then
-			icon = vgui.Create("SpawnIcon", detail)
-			icon:SetPos(scale(12), scale(12))
-			icon:SetSize(scale(72), scale(72))
-			icon:SetModel(item.model)
-			icon:SetTooltip(item.name)
+		desc:SetText(item and item.description or "")
+		local lines = {}
+		if item then
+			lines[#lines + 1] = item.category
+			if item.spareMags and item.spareMags > 0 then
+				lines[#lines + 1] = item.spareMags .. " spare magazines"
+			end
+			if item.ammo and item.ammo ~= "" then lines[#lines + 1] = "Ammo: " .. item.ammo end
+			if item.damage and item.damage > 0 then lines[#lines + 1] = "Damage: " .. math.floor(item.damage) end
+			if item.rpm and item.rpm > 0 then lines[#lines + 1] = "RPM: " .. math.floor(item.rpm) end
+			if item.weight and item.weight > 0 then lines[#lines + 1] = "Weight: " .. string.format("%.1f", item.weight) end
+			lines[#lines + 1] = item.team == 0 and "Terrorists" or item.team == 1 and "Counter-Terrorists" or "Both teams"
 		end
+		stats:SetText(table.concat(lines, "\n"))
+		desc:SetWide(scale(220))
+		stats:SetWide(scale(220))
+		desc:SizeToContentsY()
+		stats:SizeToContentsY()
 	end
 
 	local function RebuildCategories()
@@ -185,37 +238,44 @@ function ZCComp.OpenBuyMenu()
 	end
 
 	function frame:RebuildItems()
-		items:Clear()
+		grid:Clear()
+		grid:SetWide(items:GetWide() - scale(12))
 		local list = VisibleItems()
-		if query ~= "" then
-			local fav = {}
-			for _, item in ipairs(list) do
-				if ZCComp.Favourites[item.class] then fav[#fav + 1] = item end
-			end
-		end
+		local cardW, cardH = scale(150), scale(176)
 		for index, item in ipairs(list) do
-			local row = items:Add("DButton")
-			row:Dock(TOP)
-			row:SetTall(scale(36))
-			row:SetText("")
-			row.Paint = function(self, w, h)
+			local card = grid:Add("DButton")
+			card:SetSize(cardW, cardH)
+			card:SetText("")
+			card.Paint = function(self, w, h)
 				local on = selected and selected.class == item.class
-				draw.RoundedBox(3, 0, 0, w, h - 2, on and Color(40, 48, 56) or ZCComp.UI.panel)
+				draw.RoundedBox(4, 0, 0, w, h, on and Color(40, 48, 56) or ZCComp.UI.panel)
 				local star = ZCComp.Favourites[item.class] and "* " or ""
-				draw.SimpleText(star .. item.name, "ZCComp.Body", 8, h / 2, ZCComp.UI.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(ZCComp.FormatMoney(item.price), "ZCComp.Body", w - 8, h / 2, ZCComp.UI.good, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+				draw.SimpleText(star .. item.name, "ZCComp.Small", scale(8), h - scale(42), ZCComp.UI.text)
+				draw.SimpleText(ZCComp.FormatMoney(item.price), "ZCComp.Body", scale(8), h - scale(24), ZCComp.UI.good)
 			end
-			row.DoClick = function()
+			if item.model and item.model ~= "" then
+				local icon = vgui.Create("SpawnIcon", card)
+				icon:SetPos(scale(8), scale(8))
+				icon:SetSize(cardW - scale(16), scale(104))
+				icon:SetModel(item.model)
+				icon:SetTooltip(item.name)
+				icon:SetMouseInputEnabled(false)
+			end
+			card.DoClick = function()
 				ShowDetail(item)
 			end
-			row.DoRightClick = function()
+			card.DoRightClick = function()
 				ZCComp.Favourites[item.class] = not ZCComp.Favourites[item.class]
 				if not ZCComp.Favourites[item.class] then ZCComp.Favourites[item.class] = nil end
 				SaveFavourites()
+				frame:RebuildItems()
 			end
-			row.ZCCompIndex = index
 			if index == 1 then ShowDetail(item) end
 		end
+		grid:Layout()
+		local columns = math.max(math.floor((grid:GetWide() + scale(8)) / (cardW + scale(8))), 1)
+		local rows = math.ceil(#list / columns)
+		grid:SetTall(math.max(rows, 1) * (cardH + scale(8)))
 		frame.ItemList = list
 	end
 
@@ -241,26 +301,6 @@ function ZCComp.OpenBuyMenu()
 		elseif key == KEY_ENTER and selected then
 			SendBuy(selected.class)
 		end
-	end
-
-	local buy = vgui.Create("DButton", detail)
-	buy:SetPos(scale(12), tall - scale(210))
-	buy:SetSize(scale(220), scale(32))
-	buy:SetText("Purchase")
-	buy.DoClick = function()
-		if selected then SendBuy(selected.class) end
-	end
-
-	local fav = vgui.Create("DButton", detail)
-	fav:SetPos(scale(12), tall - scale(174))
-	fav:SetSize(scale(220), scale(28))
-	fav:SetText("Favourite")
-	fav.DoClick = function()
-		if not selected then return end
-		ZCComp.Favourites[selected.class] = not ZCComp.Favourites[selected.class] or nil
-		if ZCComp.Favourites[selected.class] == false then ZCComp.Favourites[selected.class] = nil end
-		SaveFavourites()
-		frame:RebuildItems()
 	end
 
 	local rebuy = vgui.Create("DButton", frame)

@@ -136,6 +136,24 @@ local function WeaponStats(class)
 	}, stored.WorldModel
 end
 
+local function ItemModel(class, weaponModel)
+	if isstring(weaponModel) and weaponModel ~= "" then return weaponModel end
+	local stored = scripted_ents and scripted_ents.GetStored(class)
+	local entModel = stored and stored.t and (stored.t.Model or stored.t.WorldModel)
+	if isstring(entModel) and entModel ~= "" then return entModel end
+	local key = string.Replace(class or "", "ent_armor_", "")
+	if hg and hg.armor then
+		for _, group in pairs(hg.armor) do
+			if istable(group) and istable(group[key]) then
+				local armorModel = group[key].model
+				if not isstring(armorModel) or armorModel == "" then armorModel = group[key][2] end
+				if isstring(armorModel) and armorModel ~= "" then return armorModel end
+			end
+		end
+	end
+	return ""
+end
+
 local function AddRecord(record)
 	if ZCComp.RegistryByClass[record.class] then return end
 	ZCComp.Registry[#ZCComp.Registry + 1] = record
@@ -157,6 +175,7 @@ function ZCComp.BuildRegistry()
 					if kind then
 						local category = CategoryFor(item)
 						local stats, model = WeaponStats(item.ItemClass)
+	model = ItemModel(item.ItemClass, model)
 						local teamId = tonumber(item.TeamBased)
 						local slot = SLOT_BY_CATEGORY[category] or "tactical"
 						local stored = weapons.GetStored(item.ItemClass)
@@ -219,7 +238,7 @@ function ZCComp.BuildRegistry()
 			rpm = 0,
 			weight = stats.weight or 0,
 			description = text,
-			model = model or "",
+			model = ItemModel(smoke, model),
 		})
 	end
 
