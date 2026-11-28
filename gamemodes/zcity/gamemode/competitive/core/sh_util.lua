@@ -125,6 +125,7 @@ function ZCComp.BuyOpen()
 	if not ZCComp.On() then return false end
 	local phase = ZCComp.GetPhase()
 	if phase == "warmup" or phase == "freeze" then return true end
+	if phase == "active" and ZCComp.Get("buy_infinite") then return true end
 	if phase == "active" and CurTime() <= GetGlobalFloat("zccomp_buy_until", 0) then return true end
 	return false
 end

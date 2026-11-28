@@ -90,7 +90,8 @@ Define("suppression_viewpunch", true, "Keep ZCity suppression camera shake", "bo
 -- Rounds
 Define("warmup", 60, "Warm-up length in seconds", "int", 0, 600)
 Define("freeze", 10, "Freeze time in seconds", "int", 0, 60)
-Define("buy_time", 25, "Buy period in seconds, including freeze time", "int", 0, 120)
+Define("buy_time", 25, "Buy period in seconds, including freeze time. Ignored while buy_infinite is on", "int", 0, 120)
+Define("buy_infinite", true, "Keep buying open for the whole warm-up and live round", "bool")
 Define("round_time", 180, "Active round length in seconds", "int", 30, 900)
 Define("post_round", 5, "Post-round pause in seconds", "int", 1, 30)
 Define("regulation_rounds", 24, "Regulation round count", "int", 2, 60)

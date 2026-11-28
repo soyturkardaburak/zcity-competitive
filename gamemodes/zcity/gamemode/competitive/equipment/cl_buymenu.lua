@@ -89,7 +89,11 @@ function ZCComp.OpenBuyMenu()
 		draw.SimpleText("BUY", "ZCComp.Title", scale(16), scale(8), ZCComp.UI.text)
 		draw.SimpleText(ZCComp.FormatMoney(money), "ZCComp.Title", w - scale(16), scale(8), ZCComp.UI.good, TEXT_ALIGN_RIGHT)
 		local left = math.max(GetGlobalFloat("zccomp_buy_until", 0) - CurTime(), 0)
-		draw.SimpleText(ZCComp.BuyOpen() and ("Buy " .. ZCComp.FormatClock(left)) or "Buy closed", "ZCComp.Small", w / 2, scale(16), ZCComp.UI.muted, TEXT_ALIGN_CENTER)
+		local buyText = "Buy closed"
+		if ZCComp.BuyOpen() then
+			buyText = ZCComp.Get("buy_infinite") and "Buy open" or ("Buy " .. ZCComp.FormatClock(left))
+		end
+		draw.SimpleText(buyText, "ZCComp.Small", w / 2, scale(16), ZCComp.UI.muted, TEXT_ALIGN_CENTER)
 		draw.SimpleText(status, "ZCComp.Small", scale(16), h - scale(22), ZCComp.UI.muted)
 	end
 
