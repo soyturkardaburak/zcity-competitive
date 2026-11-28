@@ -1,6 +1,6 @@
 # Deployment
 
-The dedicated server is the official Garry's Mod server from SteamCMD app `4020`. Install scripts copy this repository into `garrysmod/addons/zcity` on that server. They do not download workshop item `3657285193`.
+The dedicated server is the official Garry's Mod server from SteamCMD app `4020`. Install scripts copy the gamemode to `garrysmod/gamemodes/zcity` and the Lua addon to `garrysmod/addons/zcity`. They do not download workshop item `3657285193`.
 
 ## Windows development
 
@@ -16,7 +16,7 @@ The server directory defaults to `server/` inside this repository. That director
 `start_server.ps1` runs:
 
 ```text
-srcds.exe -console -game garrysmod -tickrate 66 -port 27015 +gamemode zcity +map gm_construct +maxplayers 16 +sv_lan 1 +exec server_dev.cfg
+srcds.exe -console -game garrysmod -tickrate 66 -ip 127.0.0.1 -port 27015 +gamemode zcity +map gm_construct +maxplayers 16 +sv_lan 0 +exec server_dev.cfg
 ```
 
 Connect from Garry's Mod:
@@ -25,7 +25,7 @@ Connect from Garry's Mod:
 connect localhost:27015
 ```
 
-`sv_lan 1` keeps the server off the public internet. The script does not add a firewall rule. UDP `27015` is the game port. Steam also uses UDP `27005` when a server is public. Leave both closed while developing.
+`-ip 127.0.0.1` keeps this development process on the local machine. `sv_lan 0` is required so the client can download workshop content. The script does not add a firewall rule. UDP `27015` is the game port. Leave it closed to other machines while developing.
 
 ## Linux production
 

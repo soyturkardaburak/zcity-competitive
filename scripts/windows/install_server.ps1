@@ -78,17 +78,45 @@ for ($attempt = 1; $attempt -le 4; $attempt++) {
 if (-not $installed) { throw "SteamCMD app_update 4020 failed with exit $lastCode" }
 
 $addonDest = Join-Path $ServerDir "garrysmod\addons\zcity"
+$gamemodeDest = Join-Path $ServerDir "garrysmod\gamemodes\zcity"
 if (Test-Path $addonDest) { Remove-Item -Recurse -Force $addonDest }
-New-Item -ItemType Directory -Force -Path $addonDest | Out-Null
+if (Test-Path $gamemodeDest) { Remove-Item -Recurse -Force $gamemodeDest }
+New-Item -ItemType Directory -Force -Path $addonDest, $gamemodeDest | Out-Null
+
+# Clients only receive Lua from garrysmod/gamemodes. A gamemode stored inside an addon stays on the server.
+& robocopy (Join-Path $Repo "gamemodes\zcity") $gamemodeDest /E /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Failed to copy the gamemode into garrysmod\gamemodes\zcity." }
 
 $robocopyArgs = @(
     $Repo, $addonDest, "/E",
-    "/XD", ".git", "server", "garrysmod_ds", "zccomp_runtime", "data", "steamcmd",
+    "/XD", ".git", "server", "garrysmod_ds", "zccomp_runtime", "data", "steamcmd", "gamemodes",
     "/XF", "*.log", "*.mdmp", "steam_token.txt",
     "/NFL", "/NDL", "/NJH", "/NJS", "/nc", "/ns", "/np"
 )
 & robocopy @robocopyArgs | Out-Null
-if ($LASTEXITCODE -ge 8) { throw "Failed to copy the gamemode into the server addon folder." }
+if ($LASTEXITCODE -ge 8) { throw "Failed to copy the Z-City Lua addon." }
+
+function Install-WorkshopGma {
+    param([string]$Id, [string]$FileName)
+    Write-Host "Downloading workshop item $Id"
+    & $SteamCmdExe +force_install_dir $serverPath +login anonymous +workshop_download_item 4000 $Id +quit
+    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 7) {
+        Write-Host "Workshop download $Id exited $LASTEXITCODE. Retrying once."
+    }
+    $source = Join-Path $serverPath "steamapps\workshop\content\4000\$Id"
+    $gmas = @()
+    if (Test-Path $source) { $gmas = @(Get-ChildItem $source -Filter *.gma -Recurse) }
+    if ($gmas.Count -eq 0) {
+        Write-Host "Workshop item $Id did not produce a .gma. Clients still receive it from resource.AddWorkshop when sv_lan is 0."
+        return
+    }
+    $target = Join-Path $ServerDir "garrysmod\addons\$FileName.gma"
+    Copy-Item $gmas[0].FullName $target -Force
+    Write-Host "Mounted $FileName.gma for the server."
+}
+
+Install-WorkshopGma -Id "3657897364" -FileName "zcity_content"
+Install-WorkshopGma -Id "3257937532" -FileName "zcity_distac"
 
 $cfgDest = Join-Path $ServerDir "garrysmod\cfg"
 New-Item -ItemType Directory -Force -Path $cfgDest | Out-Null
@@ -97,13 +125,14 @@ Copy-Item (Join-Path $Repo "configs\server_dev.cfg") (Join-Path $cfgDest "server
 @"
 Steam path: $SteamPath
 Server path: $ServerDir
+Copied gamemode: $gamemodeDest
 Copied addon: $addonDest
 
-Do not add workshop item 3657285193. That item is the original gamemode and can overwrite this copy.
-Content workshop items to mount: 3657897364 and 3257937532.
+Do not subscribe to workshop item 3657285193 while joining this server. That item is the original gamemode and can replace these Lua files on the client.
+Content mounted for the server: 3657897364 and 3257937532.
 Optional, unused by the competitive round: 3389728250, 3389795738, 2916561591.
 
-Start the LAN server with:
+Start the local server with:
   powershell -ExecutionPolicy Bypass -File scripts\windows\start_server.ps1
 "@ | Set-Content (Join-Path $ServerDir "INSTALL_NOTES.txt")
 

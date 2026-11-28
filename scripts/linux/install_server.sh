@@ -50,17 +50,38 @@ if [[ "$installed" -ne 1 ]]; then
 fi
 
 ADDON="$SERVER_DIR/garrysmod/addons/zcity"
-rm -rf "$ADDON"
-mkdir -p "$ADDON"
+GAMEMODE="$SERVER_DIR/garrysmod/gamemodes/zcity"
+rm -rf "$ADDON" "$GAMEMODE"
+mkdir -p "$ADDON" "$GAMEMODE"
+cp -a "$ROOT/gamemodes/zcity/." "$GAMEMODE/"
 tar -C "$ROOT" \
     --exclude .git \
     --exclude server \
     --exclude garrysmod_ds \
     --exclude zccomp_runtime \
     --exclude data \
+    --exclude gamemodes \
     --exclude scripts/windows/steamcmd \
     --exclude scripts/linux/steamcmd \
     -cf - . | tar -C "$ADDON" -xf -
+
+download_workshop() {
+    local id="$1"
+    local name="$2"
+    echo "Downloading workshop item $id"
+    "$STEAMCMD_DIR/steamcmd.sh" +force_install_dir "$SERVER_DIR" +login anonymous +workshop_download_item 4000 "$id" +quit || true
+    local source="$SERVER_DIR/steamapps/workshop/content/4000/$id"
+    local gma
+    gma="$(find "$source" -name '*.gma' -print -quit 2>/dev/null || true)"
+    if [[ -n "$gma" ]]; then
+        cp "$gma" "$SERVER_DIR/garrysmod/addons/${name}.gma"
+        echo "Mounted ${name}.gma"
+    else
+        echo "Workshop item $id did not produce a .gma. Clients can still download it when sv_lan is 0."
+    fi
+}
+download_workshop 3657897364 zcity_content
+download_workshop 3257937532 zcity_distac
 
 mkdir -p "$SERVER_DIR/garrysmod/cfg"
 cp "$ROOT/configs/server_dev.cfg" "$SERVER_DIR/garrysmod/cfg/server_dev.cfg"

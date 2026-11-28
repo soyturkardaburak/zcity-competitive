@@ -9,6 +9,7 @@ MAXPLAYERS="${MAXPLAYERS:-16}"
 PORT="${PORT:-27015}"
 TICKRATE="${TICKRATE:-66}"
 PUBLIC="${PUBLIC:-0}"
+IP_ARG=()
 
 if [[ ! -x "$SERVER_DIR/srcds_run" ]]; then
     echo "srcds_run was not found. Run scripts/linux/install_server.sh first." >&2
@@ -20,12 +21,13 @@ if [[ "$PUBLIC" == "1" ]]; then
     EXEC="${EXEC:-server_prod.cfg}"
     echo "Public mode requested. Confirm server_prod.cfg exists and contains no committed secrets."
 else
-    LAN=1
+    LAN=0
     EXEC="${EXEC:-server_dev.cfg}"
-    echo "LAN-only server on UDP $PORT. This script does not change the firewall."
+    IP_ARG=(-ip 127.0.0.1)
+    echo "Localhost-only server on UDP $PORT. sv_lan is off so workshop content can download."
 fi
 
 echo "From Garry's Mod: connect <this-host>:$PORT"
 cd "$SERVER_DIR"
-exec ./srcds_run -console -game garrysmod -tickrate "$TICKRATE" -port "$PORT" \
+exec ./srcds_run -console -game garrysmod -tickrate "$TICKRATE" -port "$PORT" "${IP_ARG[@]}" \
     +gamemode zcity +map "$MAP" +maxplayers "$MAXPLAYERS" +sv_lan "$LAN" +exec "$EXEC"

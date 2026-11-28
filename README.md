@@ -4,7 +4,7 @@ Modified Garry's Mod gamemode based on [Z-City](https://github.com/uzelezz123/Z-
 
 The original project at the time of this modification was release 1.4.2, commit `a160845`. This copy is **ZCity Competitive 1.0.0**, modified on 2026-11-28. It is licensed under the GNU AGPL-3.0. The licence text is in `LICENSE`. A short modification notice is in `NOTICE`.
 
-Do not mount Steam Workshop item `3657285193` on a server that runs this copy. That item is the original gamemode and can overwrite these files.
+Do not subscribe to Steam Workshop item `3657285193` in the client while joining this server. That item is the original gamemode and replaces these Lua files. Subscribe to the content packs `3657897364` and `3257937532` instead. `3257937532` is the distac pack. `3657897364` is the main Z-City content pack; without it the weapons and equipment have no models.
 
 ## Features
 
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install_server.ps1
 powershell -ExecutionPolicy Bypass -File scripts\windows\start_server.ps1
 ```
 
-3. The server listens on UDP `27015` with `sv_lan 1`. The script does not open a firewall port.
+3. The server listens on UDP `27015` and binds to `127.0.0.1`. `sv_lan` is 0 so Garry's Mod can download workshop content, and the bind keeps the process off other machines. The script does not open a firewall port.
 4. In Garry's Mod, enable the developer console and run:
 
 ```text

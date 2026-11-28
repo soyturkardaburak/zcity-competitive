@@ -38,18 +38,18 @@ local files = {
 	{ "maps/cl_maptool.lua", "cl" },
 }
 
+-- include() is relative to this file. "competitive/config/..." would look one folder too deep.
 local function LoadFile(path, realm)
-	local full = "competitive/" .. path
 	if realm == "sh" then
-		if SERVER then AddCSLuaFile(full) end
-		include(full)
+		if SERVER then AddCSLuaFile(path) end
+		include(path)
 	elseif realm == "sv" then
-		if SERVER then include(full) end
+		if SERVER then include(path) end
 	elseif realm == "cl" then
 		if SERVER then
-			AddCSLuaFile(full)
+			AddCSLuaFile(path)
 		else
-			include(full)
+			include(path)
 		end
 	end
 end
