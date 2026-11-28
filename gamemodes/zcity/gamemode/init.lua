@@ -379,7 +379,7 @@ hg.addbot = hg.addbot or false
 function GM:PlayerInitialSpawn(ply)
 	ply.initialspawn = true
 
-	if #player.GetAll() == 1 then
+	if #player.GetAll() == 1 and not (ZCComp and ZCComp.On and ZCComp.On()) then
 		RunConsoleCommand("bot")
 		hg.addbot = true
 		zb:EndRound()

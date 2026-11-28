@@ -7,16 +7,15 @@ ZCComp = ZCComp or {}
 
 function ZCComp.ShouldProtect(attacker, victim)
 	if not ZCComp.On() then return false end
+	if ZCComp.Get("friendly_fire") then return false end
 	victim = ZCComp.ResolveVictim(victim)
 	attacker = ZCComp.ResolveAttacker(attacker)
 	if not IsValid(victim) or not victim:IsPlayer() then return false end
+	if victim.suiciding then return false end
 	if not IsValid(attacker) or not attacker:IsPlayer() then return false end
-	if attacker == victim then return false end
-	if (ZCComp.Get("bot_count") or 0) > 0 and victim:IsBot() and not attacker:IsBot() then return false end
-	if victim:Team() == TEAM_SPECTATOR or attacker:Team() == TEAM_SPECTATOR then return true end
-	if attacker:Team() ~= 0 and attacker:Team() ~= 1 then return false end
+	if attacker == victim or attacker.suiciding then return false end
 	if attacker:Team() ~= victim:Team() then return false end
-	if ZCComp.Get("friendly_fire") then return false end
+	if attacker:Team() ~= 0 and attacker:Team() ~= 1 then return false end
 	return true
 end
 
@@ -24,8 +23,7 @@ function ZCComp.SpawnProtected(victim, attacker)
 	victim = ZCComp.ResolveVictim(victim)
 	attacker = ZCComp.ResolveAttacker(attacker)
 	if not IsValid(victim) or not IsValid(attacker) or not attacker:IsPlayer() then return false end
-	if attacker == victim then return false end
-	if (ZCComp.Get("bot_count") or 0) > 0 and victim:IsBot() then return false end
+	if attacker == victim or victim.suiciding or attacker.suiciding then return false end
 	return victim.ZCCompSpawnProtect and victim.ZCCompSpawnProtect > CurTime()
 end
 
@@ -33,13 +31,16 @@ function ZCComp.BlockDamage(ent, dmg)
 	if not ZCComp.On() or not dmg then return false end
 	local victim = ZCComp.ResolveVictim(ent)
 	if not IsValid(victim) then return false end
+	if victim.suiciding then return false end
 	local attacker = ZCComp.ResolveAttacker(dmg:GetAttacker()) or ZCComp.ResolveAttacker(dmg:GetInflictor())
+	if IsValid(attacker) and attacker == victim then return false end
 	if ZCComp.SpawnProtected(victim, attacker) or ZCComp.ShouldProtect(attacker, victim) then
 		return true
 	end
 	local inflictor = dmg:GetInflictor()
 	if IsValid(inflictor) and inflictor.GetPhysicsAttacker then
 		local physicsAttacker = inflictor:GetPhysicsAttacker(3)
+		if IsValid(physicsAttacker) and physicsAttacker == victim then return false end
 		if ZCComp.ShouldProtect(physicsAttacker, victim) or ZCComp.SpawnProtected(victim, physicsAttacker) then
 			return true
 		end

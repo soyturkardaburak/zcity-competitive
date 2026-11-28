@@ -46,6 +46,10 @@ function MODE:RenderScreenspaceEffects()
 end
 
 function MODE:HUDPaint()
+    if ZCComp and ZCComp.On and ZCComp.On() then
+        self:AddHudPaint()
+        return
+    end
     local StartTime = zb.ROUND_START or CurTime()
 	self:AddHudPaint()
 	if StartTime + 20 > CurTime() then

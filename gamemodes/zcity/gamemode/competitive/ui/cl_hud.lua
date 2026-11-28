@@ -21,27 +21,24 @@ end
 hook.Add("HUDPaint", "ZCComp_HUD", function()
 	if not ZCComp.On() or not ZCComp.Get("hud") then return end
 	local scale = ZCComp.Scale or function(v) return v end
-	local w = scale(460)
-	local h = scale(54)
+	local w = scale(520)
+	local h = scale(64)
 	local x = (ScrW() - w) / 2
 	local y = scale(12)
 	draw.RoundedBox(4, x, y, w, h, ZCComp.UI.bg)
 	local scoreT = GetGlobalInt("zccomp_score_t", 0)
 	local scoreCT = GetGlobalInt("zccomp_score_ct", 0)
-	draw.SimpleText(tostring(scoreT), "ZCComp.Title", x + scale(36), y + h / 2, ZCComp.UI.t, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-	draw.SimpleText(tostring(scoreCT), "ZCComp.Title", x + w - scale(36), y + h / 2, ZCComp.UI.ct, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	local aliveT = GetGlobalInt("zccomp_alive_t", 0)
+	local aliveCT = GetGlobalInt("zccomp_alive_ct", 0)
+	draw.SimpleText(tostring(scoreT), "ZCComp.Title", x + scale(36), y + scale(18), ZCComp.UI.t, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	draw.SimpleText(aliveT .. " alive", "ZCComp.Small", x + scale(36), y + scale(44), ZCComp.UI.t, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	draw.SimpleText(tostring(scoreCT), "ZCComp.Title", x + w - scale(36), y + scale(18), ZCComp.UI.ct, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	draw.SimpleText(aliveCT .. " alive", "ZCComp.Small", x + w - scale(36), y + scale(44), ZCComp.UI.ct, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	local round = GetGlobalInt("zccomp_round", 0)
 	local overtime = GetGlobalBool("zccomp_overtime", false) and " OT" or ""
-	draw.SimpleText("R" .. round .. overtime .. "  " .. ZCComp.FormatClock(TimeLeft()), "ZCComp.Body", x + w / 2, y + scale(16), ZCComp.UI.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-	draw.SimpleText(PhaseText(), "ZCComp.Small", x + w / 2, y + scale(36), ZCComp.UI.muted, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-
-	local aliveY = y + h + scale(4)
-	draw.SimpleText(GetGlobalInt("zccomp_alive_t", 0) .. " alive", "ZCComp.Small", x + scale(8), aliveY, ZCComp.UI.t, TEXT_ALIGN_LEFT)
-	draw.SimpleText(GetGlobalInt("zccomp_alive_ct", 0) .. " alive", "ZCComp.Small", x + w - scale(8), aliveY, ZCComp.UI.ct, TEXT_ALIGN_RIGHT)
+	draw.SimpleText("R" .. round .. overtime .. "  " .. ZCComp.FormatClock(TimeLeft()), "ZCComp.Body", x + w / 2, y + scale(18), ZCComp.UI.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	local status = GetGlobalString("zccomp_status", "")
-	if status ~= "" then
-		draw.SimpleText(status, "ZCComp.Small", x + w / 2, aliveY, ZCComp.UI.muted, TEXT_ALIGN_CENTER)
-	end
+	draw.SimpleText(status ~= "" and status or PhaseText(), "ZCComp.Small", x + w / 2, y + scale(44), ZCComp.UI.muted, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
 	local ply = LocalPlayer()
 	if not IsValid(ply) or not ply:Alive() then return end

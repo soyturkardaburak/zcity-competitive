@@ -70,7 +70,6 @@ function ZCComp.BalanceCounts()
 	local terrorists, counters = {}, {}
 	for _, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR or ply.ZCCompLockTeam == TEAM_SPECTATOR then continue end
-		if ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0 then continue end
 		ZCComp.AssignUnassigned(ply)
 		if ply.ZCCompLockTeam == 1 then
 			counters[#counters + 1] = ply
@@ -135,19 +134,12 @@ hook.Add("PlayerSpawn", "ZCComp_TeamLock", function(ply)
 			return
 		end
 		ZCComp.AssignUnassigned(ply)
-		if ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0 then
-			local enemy = ZCComp.EnemyTeam and ZCComp.EnemyTeam() or 1
-			ply.ZCCompLockTeam = enemy
-			ply:SetTeam(enemy)
-			ply.ZCCompSpawnProtect = nil
-		elseif ply.ZCCompLockTeam and ply.ZCCompLockTeam ~= TEAM_SPECTATOR then
+		if ply.ZCCompLockTeam and ply.ZCCompLockTeam ~= TEAM_SPECTATOR then
 			ply:SetTeam(ply.ZCCompLockTeam)
 		end
 		ply.ZCCompTeleportGrace = CurTime() + 2
-		if not (ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0) then
-			ply.ZCCompSpawnProtect = CurTime() + ZCComp.Get("spawn_protect")
-		end
-		if ZCComp.GetPhase() == "active" and not ply.ZCCompRoundSpawn and not (ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0) then
+		ply.ZCCompSpawnProtect = CurTime() + ZCComp.Get("spawn_protect")
+		if ZCComp.GetPhase() == "active" and not ply.ZCCompRoundSpawn then
 			if ply:Alive() then ply:KillSilent() end
 			ply:ChatPrint("You will spawn on the next round.")
 		end

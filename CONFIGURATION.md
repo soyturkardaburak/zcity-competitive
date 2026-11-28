@@ -55,7 +55,6 @@ Lower `zccomp_stamina_sprint_mul` drains less stamina. `zccomp_weight_mul` is pa
 | `zccomp_buy_time` | 25 |
 | `zccomp_buy_infinite` | 1 |
 | `zccomp_round_time` | 180 |
-| `zccomp_bot_count` | 0 |
 | `zccomp_post_round` | 5 |
 | `zccomp_regulation_rounds` | 24 |
 | `zccomp_halftime_round` | 12 |

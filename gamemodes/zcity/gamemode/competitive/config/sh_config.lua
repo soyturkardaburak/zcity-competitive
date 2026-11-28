@@ -101,7 +101,6 @@ Define("overtime", true, "Play overtime when regulation ends tied", "bool")
 Define("ot_win_by", 2, "Overtime lead required to win the match", "int", 1, 6)
 Define("spawn_protect", 2, "Spawn protection in seconds", "int", 0, 10)
 Define("mapvote_time", 20, "Map vote length in seconds", "int", 5, 120)
-Define("bot_count", 0, "Enemy bots kept on the server for practice. 0 disables them", "int", 0, 16)
 
 -- Economy
 Define("start_money", 1000, "Money given at match start, halftime, and overtime", "int", 0, 16000)
@@ -192,12 +191,14 @@ if SERVER then
 			end
 		end
 		print(string.format(
-			"[ZCComp] practice buy_infinite=%s infinite_money=%s bots=%s round=%s",
+			"[ZCComp] practice buy_infinite=%s infinite_money=%s round=%s",
 			tostring(ZCComp.Get("buy_infinite")),
 			tostring(ZCComp.Get("infinite_money")),
-			tostring(ZCComp.Get("bot_count")),
 			tostring(ZCComp.Get("round_time"))
 		))
+		for _, ply in player.Iterator() do
+			if ply:IsBot() then ply:Kick("Bots are disabled.") end
+		end
 	end
 
 	hook.Add("InitPostEntity", "ZCComp_ApplyServerConfig", function()
