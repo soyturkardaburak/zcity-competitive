@@ -27,12 +27,20 @@ function ZCComp.PlaceBot(ply)
 	local teamId = ZCComp.EnemyTeam()
 	ply.ZCCompLockTeam = teamId
 	ply:SetTeam(teamId)
+	ply.ZCCompSpawnProtect = nil
 	ply.ZCCompRoundSpawn = true
 	ply.ZCCompTeleportGrace = CurTime() + 2
 	if not ply:Alive() then
 		ply:Spawn()
 	end
-	if ply.SetupTeam then ply:SetupTeam(teamId) end
+	timer.Simple(0, function()
+		if not IsValid(ply) then return end
+		local enemy = ZCComp.EnemyTeam()
+		ply.ZCCompLockTeam = enemy
+		ply:SetTeam(enemy)
+		ply.ZCCompSpawnProtect = nil
+		if ply.SetupTeam then ply:SetupTeam(enemy) end
+	end)
 end
 
 timer.Create("ZCComp_Bots", 1.5, 0, function()
@@ -55,10 +63,12 @@ timer.Create("ZCComp_Bots", 1.5, 0, function()
 	end
 	local enemy = ZCComp.EnemyTeam()
 	for _, ply in player.Iterator() do
-		if ply:IsBot() and ply.ZCCompLockTeam ~= enemy then
+		if not ply:IsBot() then continue end
+		if ply.ZCCompLockTeam ~= enemy or ply:Team() ~= enemy then
 			ZCComp.PlaceBot(ply)
-		elseif ply:IsBot() and not ply:Alive() and (ZCComp.GetPhase() == "warmup" or ZCComp.GetPhase() == "waiting" or ZCComp.GetPhase() == "active") then
+		elseif not ply:Alive() and (ZCComp.GetPhase() == "warmup" or ZCComp.GetPhase() == "waiting" or ZCComp.GetPhase() == "active") then
 			ply.ZCCompRoundSpawn = true
+			ply.ZCCompSpawnProtect = nil
 			ply:Spawn()
 		end
 	end

@@ -12,6 +12,7 @@ function ZCComp.ShouldProtect(attacker, victim)
 	if not IsValid(victim) or not victim:IsPlayer() then return false end
 	if not IsValid(attacker) or not attacker:IsPlayer() then return false end
 	if attacker == victim then return false end
+	if (ZCComp.Get("bot_count") or 0) > 0 and victim:IsBot() and not attacker:IsBot() then return false end
 	if victim:Team() == TEAM_SPECTATOR or attacker:Team() == TEAM_SPECTATOR then return true end
 	if attacker:Team() ~= 0 and attacker:Team() ~= 1 then return false end
 	if attacker:Team() ~= victim:Team() then return false end
@@ -24,6 +25,7 @@ function ZCComp.SpawnProtected(victim, attacker)
 	attacker = ZCComp.ResolveAttacker(attacker)
 	if not IsValid(victim) or not IsValid(attacker) or not attacker:IsPlayer() then return false end
 	if attacker == victim then return false end
+	if (ZCComp.Get("bot_count") or 0) > 0 and victim:IsBot() then return false end
 	return victim.ZCCompSpawnProtect and victim.ZCCompSpawnProtect > CurTime()
 end
 

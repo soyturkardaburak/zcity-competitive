@@ -135,7 +135,12 @@ hook.Add("PlayerSpawn", "ZCComp_TeamLock", function(ply)
 			return
 		end
 		ZCComp.AssignUnassigned(ply)
-		if ply.ZCCompLockTeam and ply.ZCCompLockTeam ~= TEAM_SPECTATOR then
+		if ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0 then
+			local enemy = ZCComp.EnemyTeam and ZCComp.EnemyTeam() or 1
+			ply.ZCCompLockTeam = enemy
+			ply:SetTeam(enemy)
+			ply.ZCCompSpawnProtect = nil
+		elseif ply.ZCCompLockTeam and ply.ZCCompLockTeam ~= TEAM_SPECTATOR then
 			ply:SetTeam(ply.ZCCompLockTeam)
 		end
 		ply.ZCCompTeleportGrace = CurTime() + 2
