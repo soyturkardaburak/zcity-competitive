@@ -17,7 +17,7 @@ zccomp_set walk_speed 130
 | `zccomp_exclusive` | 1 | Force competitive CT versus T |
 | `zccomp_min_players` | 2 | Players required before warm-up ends and rounds continue |
 | `zccomp_max_players` | 24 | Advertised capacity. This is not a measured limit |
-| `zccomp_source_url` | empty | Public URL of this modified source |
+| `zccomp_source_url` | `https://github.com/soyturkardaburak/zcity-competitive` | Public URL of this modified source |
 | `zccomp_debug` | 0 | Server debug messages |
 
 ## Movement

@@ -62,7 +62,7 @@ bash scripts/linux/start_server.sh
 
 Every competitive value is a `zccomp_` ConVar. Defaults, ranges, and admin commands are in `CONFIGURATION.md`. Change them with `zccomp_set <key> <value>` or by editing the server config. Ordinary clients cannot change server settings.
 
-Before a public server accepts players, set `zccomp_source_url` to the public URL of this modified source. Players can type `!source`.
+Before a public server accepts players, confirm `zccomp_source_url` still points at the public modified source. The default is https://github.com/soyturkardaburak/zcity-competitive. Players can type `!source`.
 
 ## Play and administration
 

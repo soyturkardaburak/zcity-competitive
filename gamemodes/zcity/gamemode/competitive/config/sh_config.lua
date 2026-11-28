@@ -63,7 +63,7 @@ end
 Define("exclusive", true, "Run this server as dedicated competitive CT vs T", "bool")
 Define("min_players", 2, "Players required before a match starts", "int", 1, 64)
 Define("max_players", 24, "Recommended player capacity advertised by the mode", "int", 2, 128)
-Define("source_url", "", "Public URL of this modified source tree (AGPL section 13)", "string")
+Define("source_url", "https://github.com/soyturkardaburak/zcity-competitive", "Public URL of this modified source tree (AGPL section 13)", "string")
 Define("debug", false, "Print competitive debug messages on the server", "bool", nil, nil, true)
 
 -- Movement. These push the existing replicated ZCity movement ConVars.
