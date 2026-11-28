@@ -13,6 +13,9 @@ end
 
 function ZCComp.SetMoney(ply, amount, reason)
 	if not IsValid(ply) then return 0 end
+	if ZCComp.Get("infinite_money") and not ply:IsBot() then
+		amount = ZCComp.Get("max_money")
+	end
 	local before = ZCComp.GetMoney(ply)
 	local value = ZCComp.ClampMoney(amount)
 	ply.ZCCompMoney = value
@@ -122,6 +125,9 @@ end)
 timer.Create("ZCComp_MoneyAuthority", 2, 0, function()
 	if not ZCComp.On() then return end
 	for _, ply in player.Iterator() do
+		if ZCComp.Get("infinite_money") and not ply:IsBot() and ZCComp.GetMoney(ply) < ZCComp.Get("max_money") then
+			ZCComp.SetMoney(ply, ZCComp.Get("max_money"), "testing")
+		end
 		local money = ZCComp.GetMoney(ply)
 		if ply:GetNWInt("TDM_Money", 0) ~= money then
 			ply:SetNWInt("TDM_Money", money)

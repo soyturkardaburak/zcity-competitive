@@ -55,6 +55,7 @@ Lower `zccomp_stamina_sprint_mul` drains less stamina. `zccomp_weight_mul` is pa
 | `zccomp_buy_time` | 25 |
 | `zccomp_buy_infinite` | 1 |
 | `zccomp_round_time` | 180 |
+| `zccomp_bot_count` | 0 |
 | `zccomp_post_round` | 5 |
 | `zccomp_regulation_rounds` | 24 |
 | `zccomp_halftime_round` | 12 |
@@ -72,6 +73,7 @@ Buy time includes freeze time. A 25 second buy with 10 seconds of freeze leaves 
 | --- | --- |
 | `zccomp_start_money` | 1000 |
 | `zccomp_max_money` | 16000 |
+| `zccomp_infinite_money` | 0 |
 | `zccomp_kill_reward` | 300 |
 | `zccomp_assist_reward` | 100 |
 | `zccomp_win_reward` | 3250 |

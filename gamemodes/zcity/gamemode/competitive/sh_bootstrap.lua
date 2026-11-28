@@ -18,6 +18,7 @@ local files = {
 	{ "core/sv_log.lua", "sv" },
 	{ "core/sv_exclusive.lua", "sv" },
 	{ "teams/sv_teams.lua", "sv" },
+	{ "teams/sv_bots.lua", "sv" },
 	{ "damage/sv_friendlyfire.lua", "sv" },
 	{ "economy/sv_economy.lua", "sv" },
 	{ "rounds/sv_rounds.lua", "sv" },

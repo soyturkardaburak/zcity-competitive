@@ -70,6 +70,7 @@ function ZCComp.BalanceCounts()
 	local terrorists, counters = {}, {}
 	for _, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR or ply.ZCCompLockTeam == TEAM_SPECTATOR then continue end
+		if ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0 then continue end
 		ZCComp.AssignUnassigned(ply)
 		if ply.ZCCompLockTeam == 1 then
 			counters[#counters + 1] = ply
@@ -139,7 +140,7 @@ hook.Add("PlayerSpawn", "ZCComp_TeamLock", function(ply)
 		end
 		ply.ZCCompTeleportGrace = CurTime() + 2
 		ply.ZCCompSpawnProtect = CurTime() + ZCComp.Get("spawn_protect")
-		if ZCComp.GetPhase() == "active" and not ply.ZCCompRoundSpawn then
+		if ZCComp.GetPhase() == "active" and not ply.ZCCompRoundSpawn and not (ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0) then
 			if ply:Alive() then ply:KillSilent() end
 			ply:ChatPrint("You will spawn on the next round.")
 		end

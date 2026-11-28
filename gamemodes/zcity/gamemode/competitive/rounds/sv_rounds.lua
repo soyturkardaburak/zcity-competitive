@@ -475,6 +475,13 @@ timer.Create("ZCComp_State", 1, 0, function()
 	if ZCComp.On() and ZCComp.PublishScores then ZCComp.PublishScores() end
 end)
 
+cvars.AddChangeCallback("zccomp_round_time", function()
+	if not ZCComp.On or not ZCComp.On() then return end
+	if ZCComp.GetPhase() ~= "active" then return end
+	ZCComp.RoundDeadline = CurTime() + ZCComp.Get("round_time")
+	SetGlobalFloat("zccomp_deadline", ZCComp.RoundDeadline)
+end, "ZCComp_RoundTime")
+
 hook.Add("Think", "ZCComp_BombWatch", function()
 	if not ZCComp.On() or ZCComp.GetPhase() ~= "active" then return end
 	if (ZCComp._bombWatch or 0) > CurTime() then return end
