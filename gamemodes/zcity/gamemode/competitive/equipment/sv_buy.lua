@@ -71,9 +71,13 @@ function ZCComp.GiveItem(ply, item)
 			given:Use(ply)
 		end
 		if IsValid(given) and given.GetPrimaryAmmoType and given:GetPrimaryAmmoType() >= 0 then
-			local extra = given:GetMaxClip1() or 0
-			if item.amount then extra = item.amount end
-			if extra > 0 then ply:GiveAmmo(extra, given:GetPrimaryAmmoType(), true) end
+			local clip = given:GetMaxClip1() or 0
+			local spare = (item.slot == "primary" or item.slot == "secondary") and 3 or 0
+			if spare > 0 and clip > 0 then
+				ply:GiveAmmo(clip * spare, given:GetPrimaryAmmoType(), true)
+			elseif item.kind == "ammo" and item.amount then
+				ply:GiveAmmo(item.amount, given:GetPrimaryAmmoType(), true)
+			end
 		elseif item.kind == "ammo" and item.amount and not IsValid(given) then
 			local ent = ents.Create(class)
 			if IsValid(ent) then
@@ -202,7 +206,8 @@ function ZCComp.GiveStarter(ply)
 	local wep = ply:Give(class)
 	ply.ZCCompGranting = false
 	if IsValid(wep) and wep.GetPrimaryAmmoType and wep:GetPrimaryAmmoType() >= 0 then
-		ply:GiveAmmo(wep:GetMaxClip1() or 0, wep:GetPrimaryAmmoType(), true)
+		local clip = wep:GetMaxClip1() or 0
+		if clip > 0 then ply:GiveAmmo(clip * 3, wep:GetPrimaryAmmoType(), true) end
 	end
 end
 

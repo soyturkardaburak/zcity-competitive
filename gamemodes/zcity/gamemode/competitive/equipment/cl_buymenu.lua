@@ -127,13 +127,14 @@ function ZCComp.OpenBuyMenu()
 		draw.SimpleText(ZCComp.FormatMoney(selected.price), "ZCComp.Title", 12, 122, ZCComp.UI.good)
 		local lines = {
 			selected.category,
+			selected.spareMags and selected.spareMags > 0 and (selected.spareMags .. " spare magazines") or nil,
 			selected.ammo ~= "" and ("Ammo: " .. selected.ammo) or nil,
 			selected.damage > 0 and ("Damage: " .. math.floor(selected.damage)) or nil,
 			selected.rpm > 0 and ("RPM: " .. math.floor(selected.rpm)) or nil,
 			selected.weight > 0 and ("Weight: " .. string.format("%.1f", selected.weight)) or nil,
 			selected.team == 0 and "Terrorists" or selected.team == 1 and "Counter-Terrorists" or "Both teams",
 		}
-		local y = 160
+		local y = 250
 		for _, line in ipairs(lines) do
 			if line then
 				draw.SimpleText(line, "ZCComp.Small", 12, y, ZCComp.UI.muted)
@@ -142,9 +143,18 @@ function ZCComp.OpenBuyMenu()
 		end
 	end
 
+	local desc = vgui.Create("DLabel", detail)
+	desc:SetPos(scale(12), scale(150))
+	desc:SetSize(scale(220), scale(90))
+	desc:SetFont("ZCComp.Small")
+	desc:SetTextColor(ZCComp.UI.text)
+	desc:SetWrap(true)
+	desc:SetText("")
+
 	local icon
 	local function ShowDetail(item)
 		selected = item
+		if IsValid(desc) then desc:SetText(item and item.description or "") end
 		if IsValid(icon) then icon:Remove() end
 		if item and item.model ~= "" then
 			icon = vgui.Create("SpawnIcon", detail)
