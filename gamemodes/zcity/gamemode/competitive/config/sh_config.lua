@@ -175,3 +175,32 @@ function ZCComp.AllSettings()
 	table.sort(rows, function(a, b) return a.key < b.key end)
 	return rows
 end
+
+if SERVER then
+	local function ApplyServerConfig()
+		local raw = file.Read("cfg/server_dev.cfg", "GAME")
+		if not raw then
+			print("[ZCComp] cfg/server_dev.cfg was not found.")
+			return
+		end
+		for line in string.gmatch(raw, "[^\r\n]+") do
+			local key, value = string.match(line, "^%s*(zccomp_[%w_]+)%s+(.+)$")
+			if key and value then
+				value = string.Trim(value)
+				value = string.gsub(value, '^"(.*)"$', "%1")
+				RunConsoleCommand(key, value)
+			end
+		end
+		print(string.format(
+			"[ZCComp] practice buy_infinite=%s infinite_money=%s bots=%s round=%s",
+			tostring(ZCComp.Get("buy_infinite")),
+			tostring(ZCComp.Get("infinite_money")),
+			tostring(ZCComp.Get("bot_count")),
+			tostring(ZCComp.Get("round_time"))
+		))
+	end
+
+	hook.Add("InitPostEntity", "ZCComp_ApplyServerConfig", function()
+		timer.Simple(1, ApplyServerConfig)
+	end)
+end

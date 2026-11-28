@@ -40,7 +40,8 @@ timer.Create("ZCComp_Bots", 1.5, 0, function()
 	local want = math.Clamp(ZCComp.Get("bot_count") or 0, 0, 16)
 	local have = BotCount()
 	if want > have then
-		RunConsoleCommand("bot")
+		game.ConsoleCommand("bot\n")
+		print("[ZCComp] Adding a practice bot (" .. (have + 1) .. "/" .. want .. ").")
 		return
 	end
 	if want < have then

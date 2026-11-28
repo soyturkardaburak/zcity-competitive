@@ -25,6 +25,7 @@ Write-Host "Unsubscribe from workshop item 3657285193. Content is mounted from Z
 
 $args = @(
     "-console",
+    "-condebug",
     "-game", "garrysmod",
     "-tickrate", "$TickRate",
     "-port", "$Port",
