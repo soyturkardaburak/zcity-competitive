@@ -41,9 +41,41 @@ if (-not (Test-Path $SteamCmdExe)) {
     Expand-Archive -Path $zip -DestinationPath $SteamCmdDir -Force
 }
 
-Write-Host "Installing Garry's Mod dedicated server (app 4020) into $ServerDir"
-& $SteamCmdExe +force_install_dir $ServerDir +login anonymous +app_update 4020 validate +quit
-if ($LASTEXITCODE -ne 0) { throw "SteamCMD app_update 4020 failed with exit $LASTEXITCODE" }
+# Queued +login +app_update commands race Steam's app-info download and exit 7
+# with "Missing configuration". A script runs each command only after the previous one finishes.
+if (Get-Variable -Name PSNativeCommandUseErrorActionPreference -Scope Global -ErrorAction SilentlyContinue) {
+    $PSNativeCommandUseErrorActionPreference = $false
+}
+$serverPath = (Resolve-Path $ServerDir).Path
+$installScript = Join-Path $SteamCmdDir "install_4020.txt"
+@(
+    "@ShutdownOnFailedCommand 1",
+    "@NoPromptForPassword 1",
+    "force_install_dir `"$serverPath`"",
+    "login anonymous",
+    "app_info_update 1",
+    "app_update 4020 validate",
+    "quit"
+) | Set-Content -Path $installScript -Encoding ASCII
+
+$installed = $false
+$lastCode = 1
+for ($attempt = 1; $attempt -le 4; $attempt++) {
+    Write-Host "Installing Garry's Mod dedicated server (app 4020) into $serverPath (attempt $attempt of 4)"
+    & $SteamCmdExe +runscript $installScript
+    $lastCode = $LASTEXITCODE
+    if ($lastCode -eq 0) { $installed = $true; break }
+    $consoleLog = Join-Path $SteamCmdDir "logs\console_log.txt"
+    if (Test-Path $consoleLog) {
+        Get-Content $consoleLog -Tail 20 | ForEach-Object { Write-Host $_ }
+    }
+    if ($attempt -eq 4) { break }
+    Write-Host "SteamCMD exited $lastCode before the server files were installed. Refreshing the app info cache and retrying."
+    $cache = Join-Path $SteamCmdDir "appcache"
+    if (Test-Path $cache) { Remove-Item -Recurse -Force $cache }
+    Start-Sleep -Seconds 5
+}
+if (-not $installed) { throw "SteamCMD app_update 4020 failed with exit $lastCode" }
 
 $addonDest = Join-Path $ServerDir "garrysmod\addons\zcity"
 if (Test-Path $addonDest) { Remove-Item -Recurse -Force $addonDest }

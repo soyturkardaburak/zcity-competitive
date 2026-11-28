@@ -20,7 +20,34 @@ if [[ ! -x "$STEAMCMD_DIR/steamcmd.sh" ]]; then
     tar -xzf "$STEAMCMD_DIR/steamcmd_linux.tar.gz" -C "$STEAMCMD_DIR"
 fi
 
-"$STEAMCMD_DIR/steamcmd.sh" +force_install_dir "$SERVER_DIR" +login anonymous +app_update 4020 validate +quit
+# Queued +login +app_update commands can exit 7 with "Missing configuration"
+# because app info is not ready yet. The script waits for each command.
+INSTALL_SCRIPT="$STEAMCMD_DIR/install_4020.txt"
+cat > "$INSTALL_SCRIPT" <<EOF
+@ShutdownOnFailedCommand 1
+@NoPromptForPassword 1
+force_install_dir "$SERVER_DIR"
+login anonymous
+app_info_update 1
+app_update 4020 validate
+quit
+EOF
+
+installed=0
+for attempt in 1 2 3 4; do
+    echo "Installing Garry's Mod dedicated server (app 4020) into $SERVER_DIR (attempt $attempt of 4)"
+    if "$STEAMCMD_DIR/steamcmd.sh" +runscript "$INSTALL_SCRIPT"; then
+        installed=1
+        break
+    fi
+    echo "SteamCMD failed before the server files were installed. Refreshing the app info cache and retrying."
+    rm -rf "$STEAMCMD_DIR/appcache"
+    sleep 5
+done
+if [[ "$installed" -ne 1 ]]; then
+    echo "SteamCMD app_update 4020 failed. See $STEAMCMD_DIR/logs/console_log.txt" >&2
+    exit 1
+fi
 
 ADDON="$SERVER_DIR/garrysmod/addons/zcity"
 rm -rf "$ADDON"
