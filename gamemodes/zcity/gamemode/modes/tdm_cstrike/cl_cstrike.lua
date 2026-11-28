@@ -105,6 +105,8 @@ function MODE:AddHudPaint()
         surface.DrawText(txt)
     end
 
+    if ZCComp and ZCComp.On and ZCComp.On() then return end
+
     self.DisplayMoney = Lerp(FrameTime() * 6, self.DisplayMoney, money)
 
     if money > self.LastMoney then

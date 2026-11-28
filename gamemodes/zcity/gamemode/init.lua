@@ -549,3 +549,8 @@ hook.Add("CanProperty", "AntiExploit", function(ply, property, ent)
 		return false
 	end
 end)
+
+-- Modified work, 2026-11-28. AGPL-3.0.
+-- Competitive CT vs T layer. Upstream: https://github.com/uzelezz123/Z-City
+AddCSLuaFile("competitive/sh_bootstrap.lua")
+include("competitive/sh_bootstrap.lua")

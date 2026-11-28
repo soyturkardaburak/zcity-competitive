@@ -1,5 +1,9 @@
 --
-local AfkToSpectTime = 300
+local function AfkToSpectTime()
+	local cv = GetConVar("zccomp_afk_seconds")
+	if cv then return math.max(cv:GetInt(), 30) end
+	return 300
+end
 
 local function stopAFK(ply)
     if not IsValid(ply) then return end
@@ -32,7 +36,7 @@ timer.Create("ZB_AntiAfkThink",10,0,function()
 
         if ply.organism.otrub then ply.afkTime = 0 end
         
-        if ply.afkTime > AfkToSpectTime and ply:Team() ~= TEAM_SPECTATOR and ply:Alive() then
+        if ply.afkTime > AfkToSpectTime() and ply:Team() ~= TEAM_SPECTATOR and ply:Alive() then
             if ply:Alive() then ply:Kill() end 
             ply:SetTeam(TEAM_SPECTATOR)
             PrintMessage(HUD_PRINTTALK, ply:Name().." joined the spectators, because he was AFK.")
@@ -40,7 +44,7 @@ timer.Create("ZB_AntiAfkThink",10,0,function()
         if ply:Team() == TEAM_SPECTATOR and not ply:IsAdmin() then
           ply.afkTime = ply.afkTime + 10
         end
-        if ply.afkTime > AfkToSpectTime * 2 then ply:Kick("Afk") end
+        if ply.afkTime > AfkToSpectTime() * 2 then ply:Kick("Afk") end
         
     end
 end)

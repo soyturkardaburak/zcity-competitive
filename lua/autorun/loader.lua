@@ -1,7 +1,9 @@
 hg = hg or {}
-hg.Version = "Release 1.4.2"
+hg.Version = "Release 1.4.2-competitive"
 hg.GitHub_ReposOwner = "uzelezz123"
-hg.GitHub_ReposName = "Z-City" -- please add your real git fork!
+hg.GitHub_ReposName = "Z-City" -- upstream project; this tree is a modified AGPL-3.0 work (2026-11-28)
+hg.CompetitiveModified = "2026-11-28"
+hg.UpstreamURL = "https://github.com/uzelezz123/Z-City"
 
 local hg_loadcontent = CreateConVar("hg_loadcontent", 1, {FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED}, "Toggle loading content to clients using 'resource.AddWorkshop' (need server restart to apply)")
 if SERVER and hg_loadcontent:GetBool() then

@@ -1113,3 +1113,7 @@ hook.Add("Player Spawn", "GuiltKnown",function(ply)
 		system.FlashWindow()
 	end
 end)
+
+-- Modified work, 2026-11-28. AGPL-3.0.
+-- Competitive CT vs T layer. Upstream: https://github.com/uzelezz123/Z-City
+include("competitive/sh_bootstrap.lua")

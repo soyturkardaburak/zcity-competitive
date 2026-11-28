@@ -5,3 +5,18 @@
 /shaders
 /sound
 .vscode
+
+# Competitive server runtime, credentials, and local dedicated-server installs
+/data/
+/zccomp_runtime/
+*.log
+*.mdmp
+scripts/windows/steamcmd/
+scripts/linux/steamcmd/
+server/
+garrysmod_ds/
+configs/server_secret.cfg
+configs/*secret*
+cfg/server.cfg
+steam_token.txt
+.steamcmd
