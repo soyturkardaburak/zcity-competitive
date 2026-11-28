@@ -47,6 +47,9 @@ end
 local function ForceApplyAppearance(ply, tbl, noModelChange)
     local tMdl = APmodule.PlayerModels[1][tbl.AModel] or APmodule.PlayerModels[2][tbl.AModel] or tbl.AModel
     local mdl = istable(tMdl) and tMdl.mdl or tMdl
+    if isstring(mdl) and not util.IsValidModel(mdl) then
+        mdl = (istable(tMdl) and tMdl.sex) and "models/player/group01/female_01.mdl" or "models/player/group01/male_01.mdl"
+    end
     if mdl ~= ply:GetModel() and !noModelChange then
         ply:SetModel(mdl)
     end
