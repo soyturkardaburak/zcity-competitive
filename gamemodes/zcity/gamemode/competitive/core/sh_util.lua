@@ -143,6 +143,9 @@ hook.Add("ShouldCollide", "ZCComp_TeamCollide", function(a, b)
 	local pa, pb = ZCComp.ResolveVictim(a), ZCComp.ResolveVictim(b)
 	if not IsValid(pa) or not IsValid(pb) or pa == pb then return end
 	if not pa:IsPlayer() or not pb:IsPlayer() then return end
+	if (ZCComp.Get("bot_count") or 0) > 0 and pa:IsBot() ~= pb:IsBot() then
+		return true
+	end
 	if pa:Team() == TEAM_SPECTATOR or pb:Team() == TEAM_SPECTATOR then
 		return false
 	end

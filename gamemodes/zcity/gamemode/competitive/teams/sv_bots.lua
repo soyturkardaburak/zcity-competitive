@@ -22,26 +22,49 @@ function ZCComp.EnemyTeam()
 	return 1
 end
 
-function ZCComp.PlaceBot(ply)
+function ZCComp.HoldBot(ply)
 	if not IsValid(ply) or not ply:IsBot() then return end
 	local teamId = ZCComp.EnemyTeam()
 	ply.ZCCompLockTeam = teamId
 	ply:SetTeam(teamId)
 	ply.ZCCompSpawnProtect = nil
-	ply.ZCCompRoundSpawn = true
-	ply.ZCCompTeleportGrace = CurTime() + 2
+	if ply.organism then ply.organism.godmode = false end
+	if hg and hg.organism and hg.organism.Add and not hg.organism.list[ply] then
+		hg.organism.Add(ply)
+	end
 	if not ply:Alive() then
+		ply.ZCCompRoundSpawn = true
 		ply:Spawn()
 	end
-	timer.Simple(0, function()
-		if not IsValid(ply) then return end
-		local enemy = ZCComp.EnemyTeam()
-		ply.ZCCompLockTeam = enemy
-		ply:SetTeam(enemy)
-		ply.ZCCompSpawnProtect = nil
-		if ply.SetupTeam then ply:SetupTeam(enemy) end
-	end)
+	if ply:GetModel() == "" or ply:GetModel() == "models/error.mdl" then
+		ply:SetModel("models/player/group01/male_07.mdl")
+	end
+	ply:SetSolid(SOLID_BBOX)
+	ply:SetNotSolid(false)
+	ply:SetCollisionGroup(COLLISION_GROUP_PLAYER)
+	ply:SetCustomCollisionCheck(true)
+	ply:SetMoveType(MOVETYPE_WALK)
+	ply:SetLocalVelocity(vector_origin)
+	if not ply.ZCCompHoldPos then
+		ply.ZCCompHoldPos = ply:GetPos() + Vector(math.Rand(-120, 120), math.Rand(-120, 120), 0)
+	end
+	if ply:GetPos():DistToSqr(ply.ZCCompHoldPos) > 16 then
+		ply:SetPos(ply.ZCCompHoldPos)
+	end
 end
+
+function ZCComp.PlaceBot(ply)
+	ZCComp.HoldBot(ply)
+end
+
+hook.Add("StartCommand", "ZCComp_FreezeBots", function(ply, cmd)
+	if not ZCComp.On() or (ZCComp.Get("bot_count") or 0) <= 0 or not ply:IsBot() then return end
+	cmd:ClearMovement()
+	cmd:ClearButtons()
+	cmd:SetForwardMove(0)
+	cmd:SetSideMove(0)
+	cmd:SetUpMove(0)
+end)
 
 timer.Create("ZCComp_Bots", 1.5, 0, function()
 	if not ZCComp.On() then return end
@@ -61,16 +84,16 @@ timer.Create("ZCComp_Bots", 1.5, 0, function()
 		end
 		return
 	end
-	local enemy = ZCComp.EnemyTeam()
 	for _, ply in player.Iterator() do
 		if not ply:IsBot() then continue end
-		if ply.ZCCompLockTeam ~= enemy or ply:Team() ~= enemy then
-			ZCComp.PlaceBot(ply)
-		elseif not ply:Alive() and (ZCComp.GetPhase() == "warmup" or ZCComp.GetPhase() == "waiting" or ZCComp.GetPhase() == "active") then
-			ply.ZCCompRoundSpawn = true
-			ply.ZCCompSpawnProtect = nil
-			ply:Spawn()
-		end
+		ZCComp.HoldBot(ply)
+	end
+end)
+
+hook.Add("EntityFireBullets", "ZCComp_BotLag", function(ent, data)
+	if not ZCComp.On() or (ZCComp.Get("bot_count") or 0) <= 0 then return end
+	if IsValid(ent) and ent:IsPlayer() and not ent:IsBot() then
+		data.DisableLagComp = true
 	end
 end)
 

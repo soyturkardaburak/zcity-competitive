@@ -144,7 +144,9 @@ hook.Add("PlayerSpawn", "ZCComp_TeamLock", function(ply)
 			ply:SetTeam(ply.ZCCompLockTeam)
 		end
 		ply.ZCCompTeleportGrace = CurTime() + 2
-		ply.ZCCompSpawnProtect = CurTime() + ZCComp.Get("spawn_protect")
+		if not (ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0) then
+			ply.ZCCompSpawnProtect = CurTime() + ZCComp.Get("spawn_protect")
+		end
 		if ZCComp.GetPhase() == "active" and not ply.ZCCompRoundSpawn and not (ply:IsBot() and (ZCComp.Get("bot_count") or 0) > 0) then
 			if ply:Alive() then ply:KillSilent() end
 			ply:ChatPrint("You will spawn on the next round.")
