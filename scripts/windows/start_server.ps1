@@ -19,21 +19,19 @@ if (-not (Test-Path $srcds)) {
     throw "srcds.exe was not found. Run scripts\windows\install_server.ps1 first."
 }
 
-Write-Host "Starting a localhost-only server on UDP $Port."
-Write-Host "sv_lan is off so Garry's Mod can download the Z-City workshop content. -ip 127.0.0.1 keeps it off other machines."
-Write-Host "In Garry's Mod, open the console and run: connect localhost:$Port"
-Write-Host "Unsubscribe from workshop item 3657285193 before connecting. It is the original gamemode."
+Write-Host "Starting a LAN-only server on UDP $Port. This script does not open the firewall."
+Write-Host "In Garry's Mod, open the console and run: connect 127.0.0.1:$Port"
+Write-Host "Subscribe to workshop items 3657897364 and 3257937532 in Steam. Unsubscribe from 3657285193."
 
 $args = @(
     "-console",
     "-game", "garrysmod",
     "-tickrate", "$TickRate",
     "-port", "$Port",
-    "-ip", "127.0.0.1",
     "+gamemode", "zcity",
     "+map", $Map,
     "+maxplayers", "$MaxPlayers",
-    "+sv_lan", "0",
+    "+sv_lan", "1",
     "+exec", "server_dev.cfg"
 )
 Start-Process -FilePath $srcds -ArgumentList $args -WorkingDirectory $ServerDir

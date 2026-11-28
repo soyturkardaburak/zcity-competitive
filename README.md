@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install_server.ps1
 powershell -ExecutionPolicy Bypass -File scripts\windows\start_server.ps1
 ```
 
-3. The server listens on UDP `27015` and binds to `127.0.0.1`. `sv_lan` is 0 so Garry's Mod can download workshop content, and the bind keeps the process off other machines. The script does not open a firewall port.
+3. The server listens on UDP `27015` with `sv_lan 1`. Connect with `connect 127.0.0.1:27015`. The script does not open a firewall port. Subscribe to workshop content `3657897364` and `3257937532` in the Steam client. A LAN server does not push those downloads.
 4. In Garry's Mod, enable the developer console and run:
 
 ```text

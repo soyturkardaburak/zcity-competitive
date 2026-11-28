@@ -16,7 +16,7 @@ The server directory defaults to `server/` inside this repository. That director
 `start_server.ps1` runs:
 
 ```text
-srcds.exe -console -game garrysmod -tickrate 66 -ip 127.0.0.1 -port 27015 +gamemode zcity +map gm_construct +maxplayers 16 +sv_lan 0 +exec server_dev.cfg
+srcds.exe -console -game garrysmod -tickrate 66 -port 27015 +gamemode zcity +map gm_construct +maxplayers 16 +sv_lan 1 +exec server_dev.cfg
 ```
 
 Connect from Garry's Mod:
@@ -25,7 +25,7 @@ Connect from Garry's Mod:
 connect localhost:27015
 ```
 
-`-ip 127.0.0.1` keeps this development process on the local machine. `sv_lan 0` is required so the client can download workshop content. The script does not add a firewall rule. UDP `27015` is the game port. Leave it closed to other machines while developing.
+`sv_lan 1` is what makes `connect 127.0.0.1:27015` work. Garry's Mod rejects that address when the server is in public Steam mode and bound only to loopback. The script does not add a firewall rule. Subscribe to the content workshop items in Steam. A LAN server will not download them for the client.
 
 ## Linux production
 
